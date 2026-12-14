@@ -29,6 +29,17 @@ São necessários:
 - Memória e armazenamento suficientes para o modelo Ollama. Recomenda-se pelo menos 8 GB de RAM; a inferência por CPU pode ser lenta.
 - Um projeto Supabase configurado e as credenciais SMTP necessárias, guardadas apenas no servidor.
 
+### Opção sem custo para experimentar
+
+A Oracle disponibiliza recursos Always Free, incluindo uma VM Arm com até 2 OCPU e 12 GB de RAM, mas exige verificação da conta com cartão, a capacidade pode não estar disponível e instâncias consideradas pouco utilizadas podem ser recuperadas. Não é uma opção com disponibilidade garantida; com 2 OCPU, a análise Ollama pode ser lenta. Consulta os [limites oficiais da Oracle](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) antes de criares a conta.
+
+Para evitar pagar por um domínio, podes usar um subdomínio gratuito do [DuckDNS](https://www.duckdns.org/), por exemplo `verifica-pt.duckdns.org`, se estiver disponível. Isso não é um domínio `.pt`: o registo `.pt` é pago, conforme o [preçário oficial](https://www.pt.pt/pt/dominio/precos/).
+
+1. Cria a conta Oracle e escolhe cuidadosamente a região principal. Cria uma VM Ampere A1 Flex com Ubuntu ARM64, até 2 OCPU e 12 GB de RAM. A Oracle limita estes recursos gratuitos à região principal da conta.
+2. Atribui um endereço IPv4 público e permite tráfego de entrada TCP nas portas 80 e 443 na rede da Oracle. Limita o acesso SSH (porta 22) ao teu próprio IP sempre que possível.
+3. Cria um subdomínio no DuckDNS e aponta-o para o IPv4 público da VM. Instala o Docker Engine e o plugin Docker Compose seguindo a [documentação oficial para Ubuntu](https://docs.docker.com/engine/install/ubuntu/).
+4. Continua com os passos abaixo, usando o subdomínio DuckDNS como `APP_DOMAIN`. Guarda a chave Supabase e os dados SMTP apenas em `backend/.env` na VPS.
+
 Na VPS, clona este repositório e prepara os ficheiros locais de configuração:
 
 ```sh
