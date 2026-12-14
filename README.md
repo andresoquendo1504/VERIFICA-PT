@@ -54,7 +54,7 @@ git pull
 docker compose up -d --build
 ```
 
-O workflow do GitHub Actions executa testes e build em cada push para `main` e em pull requests. A publicação online só fica ativa depois de criares e configurares a VPS, o domínio, o Supabase e o SMTP.
+O workflow do GitHub Actions executa testes, build, validação do Compose e construção da imagem Docker em cada push para `main` e em pull requests. A publicação online só fica ativa depois de criares e configurares a VPS, o domínio, o Supabase e o SMTP.
 
 ## Estado desta implementação
 
