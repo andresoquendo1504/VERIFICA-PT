@@ -69,7 +69,7 @@ O workflow do GitHub Actions executa testes, build, validação do Compose e con
 
 ## Estado desta implementação
 
-A base nova inclui verificação de texto em destaque, contas de visitante/utilizador/administrador, histórico associado à conta autenticada, feeds RSS identificados e análise assistida por Ollama. As notícias só são apresentadas quando recebidas das fontes; não são criados artigos de demonstração. As imagens são extraídas dos próprios feeds, e imagens genéricas ou sem associação editorial identificável não são usadas; se não houver uma imagem disponível, o portal indica essa ausência.
+A base nova inclui verificação de texto em destaque, contas de visitante/utilizador/administrador, histórico associado à conta autenticada, feeds RSS da RTP, Observador e CNN Portugal e análise assistida por Ollama. Só classifica uma alegação como confiável ou potencialmente falsa quando há evidência direta em pelo menos duas fontes independentes; a falta de resultados continua inconclusiva e não é tratada como prova de falsidade. As notícias só são apresentadas quando recebidas das fontes; não são criados artigos de demonstração. As imagens são extraídas dos próprios feeds, e imagens genéricas ou sem associação editorial identificável não são usadas; se não houver uma imagem disponível, o portal indica essa ausência.
 
 ## Ollama e análise de texto
 

@@ -32,7 +32,7 @@ type ResultadoAnalise = {
   estado: 'confiavel' | 'duvidoso' | 'potencialmente-falso' | 'inconclusivo'
   confianca: number
   explicacao: string
-  evidencias: Array<{ titulo: string; url: string; fonte: string; data: string }>
+  evidencias: Array<{ titulo: string; url: string; fonte: string; data: string; resumo?: string }>
   analisadoEm: string
 }
 
@@ -792,7 +792,7 @@ export default function App() {
               <span>{resultado.confianca}% de confiança na avaliação</span>
               <time dateTime={resultado.analisadoEm}>{new Date(resultado.analisadoEm).toLocaleString('pt-PT')}</time>
             </div>
-            <p className="result-caveat">A confiança descreve a avaliação, não a probabilidade matemática de a afirmação ser verdadeira.</p>
+            <p className="result-caveat">A confiança não é uma probabilidade matemática. Sem evidência direta em pelo menos duas fontes independentes, o resultado permanece inconclusivo.</p>
             <p className="result-explanation">{resultado.explicacao}</p>
             {resultado.evidencias.length > 0 && (
               <div className="evidence-list">
@@ -801,6 +801,7 @@ export default function App() {
                   <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer">
                     <strong>{item.titulo}</strong>
                     <span>{item.fonte} · {new Date(item.data).toLocaleDateString('pt-PT')} ↗</span>
+                    {item.resumo && <span className="evidence-summary">{item.resumo}</span>}
                   </a>
                 ))}
               </div>
