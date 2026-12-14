@@ -619,6 +619,11 @@ app.get('/api/portal', async (_req, res) => {
   }
 })
 
+const frontendDist = resolve(process.cwd(), 'frontend/dist')
+if (existsSync(resolve(frontendDist, 'index.html'))) {
+  app.use(express.static(frontendDist))
+}
+
 app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (res.headersSent) {
     next(error)

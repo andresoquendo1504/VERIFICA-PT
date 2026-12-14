@@ -4,6 +4,10 @@ frontend/dist/
 backend/dist/
 backend/data/
 .env
+.env.*
+!.env.example
 /backend/.env
+/backend/.env.*
+!/backend/.env.example
 .DS_Store
 *.tsbuildinfo

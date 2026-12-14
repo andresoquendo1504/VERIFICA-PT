@@ -18,6 +18,44 @@ npm.cmd run dev
 
 O comando inicia a API local e o frontend. Abre o endereço indicado pelo Vite (normalmente <http://localhost:5173>). A aplicação também arranca sem uma base Supabase; nesse caso, o histórico fica só neste navegador.
 
+## Publicar a aplicação completa numa VPS
+
+O GitHub Pages só publica ficheiros estáticos e não executa esta API nem o Ollama. Para manter contas, histórico, administração e análise, esta configuração usa Docker Compose numa VPS Linux: o servidor entrega o frontend e a API no mesmo domínio, enquanto o Ollama fica numa rede privada do Docker. O Caddy trata do HTTPS.
+
+São necessários:
+
+- Uma VPS com Docker Compose, domínio próprio e DNS apontado para o endereço da VPS.
+- Portas TCP 80 e 443 acessíveis para o Caddy obter e renovar o certificado HTTPS.
+- Memória e armazenamento suficientes para o modelo Ollama. Recomenda-se pelo menos 8 GB de RAM; a inferência por CPU pode ser lenta.
+- Um projeto Supabase configurado e as credenciais SMTP necessárias, guardadas apenas no servidor.
+
+Na VPS, clona este repositório e prepara os ficheiros locais de configuração:
+
+```sh
+git clone https://github.com/andresoquendo1504/VERIFICA-PT.git
+cd VERIFICA-PT
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
+
+Edita o `.env` da raiz e define `APP_DOMAIN` para o teu domínio. Edita `backend/.env` e configura `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e as variáveis SMTP. Não copies credenciais para o repositório. O Compose encaminha o backend para o Ollama interno; o seu porto não é publicado na Internet. Confirma também no Supabase que o URL público `https://TEU_DOMINIO/` está definido como URL do site e permitido nas URLs de redirecionamento de Auth.
+
+Inicia os serviços:
+
+```sh
+docker compose up -d --build
+docker compose logs -f ollama-model app caddy
+```
+
+Na primeira execução, o Ollama descarrega `gemma3:4b` para um volume persistente, o que pode demorar. Quando o DNS estiver correto, o Caddy disponibiliza o site em `https://APP_DOMAIN`. Para atualizar depois de alterações no GitHub:
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+O workflow do GitHub Actions executa testes e build em cada push para `main` e em pull requests. A publicação online só fica ativa depois de criares e configurares a VPS, o domínio, o Supabase e o SMTP.
+
 ## Estado desta implementação
 
 A base nova inclui verificação de texto em destaque, contas de visitante/utilizador/administrador, histórico associado à conta autenticada, feeds RSS identificados e análise assistida por Ollama. As notícias só são apresentadas quando recebidas das fontes; não são criados artigos de demonstração. As imagens são extraídas dos próprios feeds, e imagens genéricas ou sem associação editorial identificável não são usadas; se não houver uma imagem disponível, o portal indica essa ausência.
