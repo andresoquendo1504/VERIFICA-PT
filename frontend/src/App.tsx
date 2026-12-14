@@ -347,6 +347,7 @@ export default function App() {
 
   async function analisar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const textoSubmetido = textoAnalise.trim()
     setAAnalisar(true)
     setErroAnalise('')
     setResultado(null)
@@ -354,7 +355,7 @@ export default function App() {
       const response = await fetch('/api/analisar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texto: textoAnalise, visitanteId })
+        body: JSON.stringify({ texto: textoSubmetido, visitanteId })
       })
       const data = await response.json() as { resultado?: ResultadoAnalise; erro?: string; persistencia?: Persistencia }
       if (!response.ok) throw new Error(data.erro || 'Não foi possível concluir a análise.')
@@ -364,7 +365,7 @@ export default function App() {
         setMensagemPersistencia(data.persistencia.mensagem
           || (data.persistencia.estado === 'guardada' ? 'Análise guardada no Supabase.' : ''))
       }
-      const novos = [{ texto: textoAnalise, resultado: data.resultado }, ...historico].slice(0, 30)
+      const novos = [{ texto: textoSubmetido, resultado: data.resultado }, ...historico].slice(0, 30)
       setHistorico(novos)
       try {
         window.localStorage.setItem(utilizador ? chaveHistoricoConta(utilizador.id) : chaveHistorico, JSON.stringify(novos))
@@ -373,6 +374,7 @@ export default function App() {
         console.error('Não foi possível guardar o histórico local:', error)
         setErroHistorico('A análise terminou, mas não foi possível guardá-la no histórico deste navegador.')
       }
+      setTextoAnalise('')
     } catch (error) {
       setErroAnalise(error instanceof Error ? error.message : 'Erro inesperado durante a análise.')
     } finally {
@@ -763,6 +765,7 @@ export default function App() {
               id="analysis-text"
               value={textoAnalise}
               onChange={event => setTextoAnalise(event.target.value)}
+              disabled={aAnalisar}
               minLength={5}
               maxLength={10000}
               required
@@ -979,10 +982,40 @@ export default function App() {
             ? <p className="history-empty">As análises que fizeres neste dispositivo aparecem aqui. O histórico é guardado apenas neste navegador.</p>
             : <ul className="history-list">{historico.map((item, index) => (
               <li key={`${item.resultado.analisadoEm}-${index}`}>
-                <button type="button" onClick={() => { setTextoAnalise(item.texto); setResultado(item.resultado); window.location.hash = '#verificar' }}>
-                  <span><strong>{item.resultado.titulo}</strong><small>{new Date(item.resultado.analisadoEm).toLocaleString('pt-PT')}</small></span>
-                  <span className={`result-status status-${item.resultado.estado}`}>{estadosAnalise[item.resultado.estado]}</span>
-                </button>
+                <div className="history-entry">
+                  <div className="history-entry-heading">
+                    <div><strong>{item.resultado.titulo}</strong><small>{new Date(item.resultado.analisadoEm).toLocaleString('pt-PT')}</small></div>
+                    <span className={`result-status status-${item.resultado.estado}`}>{estadosAnalise[item.resultado.estado]}</span>
+                  </div>
+                  <p className="history-query">{item.texto}</p>
+                  <div className="history-entry-actions">
+                    <button
+                      type="button"
+                      className="history-open"
+                      onClick={() => {
+                        setTextoAnalise(item.texto)
+                        setResultado(item.resultado)
+                        setErroAnalise('')
+                        window.location.hash = '#verificar'
+                      }}
+                    >
+                      Abrir análise
+                    </button>
+                    <details className="history-details">
+                      <summary>Ver notícia completa e evidências ({item.resultado.evidencias.length})</summary>
+                      <blockquote>{item.texto}</blockquote>
+                      <p>{item.resultado.explicacao}</p>
+                      {item.resultado.evidencias.length > 0
+                        ? <div className="history-evidence">{item.resultado.evidencias.map(evidencia => (
+                            <a key={evidencia.url} href={evidencia.url} target="_blank" rel="noopener noreferrer">
+                              <strong>{evidencia.titulo}</strong>
+                              <small>{evidencia.fonte} · {new Date(evidencia.data).toLocaleDateString('pt-PT')} ↗</small>
+                            </a>
+                          ))}</div>
+                        : <p>Não foram encontradas publicações relacionadas nesta análise.</p>}
+                    </details>
+                  </div>
+                </div>
               </li>
             ))}</ul>}
         </section>}
